@@ -60,9 +60,9 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
 .layout-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 16px; align-items: start; }
 @media (max-width: 900px) { .layout-grid { grid-template-columns: 1fr; } }
 .col-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.panel { background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; transition: border-color .15s, transform .2s; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; transition: border-color .15s, transform .24s, box-shadow .24s; min-width: 0; }
 .panel.active-pane { border-color: var(--accent); }
-.panel.bar-jump { transform: translateY(-2px); border-color: var(--accent); }
+.panel.bar-jump { transform: translateY(-3px) scale(1.008); border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent), 0 8px 20px rgba(0, 0, 0, .28); }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 14px; font: 12px/1.3 "JetBrains Mono", monospace; flex-wrap: wrap; }
 .panel-title { font-weight: 600; color: var(--fg); display: flex; align-items: center; gap: 8px; min-width: 0; }
 .panel-title i { color: var(--accent); flex-shrink: 0; }
@@ -462,7 +462,7 @@ function selectFromBar(paneId) {
   const el = document.getElementById(paneId);
   if (el) {
     el.classList.add('bar-jump');
-    setTimeout(() => el.classList.remove('bar-jump'), 220);
+    setTimeout(() => el.classList.remove('bar-jump'), 330);
     el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   if (paneId === 'pane-about') {
@@ -472,7 +472,7 @@ function selectFromBar(paneId) {
   } else if (paneId === 'pane-specs') {
     showToast('hyprland.lua + waybar + rofi reloaded');
   } else if (paneId === 'pane-card') {
-    flipCard();
+    showToast('svg-viewer // focused');
   } else if (paneId === 'pane-music') {
     yeezusPlaying = true;
     updateYeezusUI();
