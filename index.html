@@ -58,7 +58,16 @@ button.primary:hover, .btn.primary:hover { opacity: .92; }
 /* grid stuff */
 main.wrap { padding-top: 24px; padding-bottom: 48px; }
 .layout-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 16px; align-items: start; }
-@media (max-width: 900px) { .layout-grid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) {
+  .layout-grid { grid-template-columns: 1fr; }
+  .col-stack { display: contents; }
+  #pane-about { order: 1; }
+  #pane-repos { order: 2; }
+  #pane-specs { order: 3; }
+  #pane-card  { order: 4; }
+  #pane-music { order: 5; }
+  #pane-synth { order: 6; }
+}
 .col-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .panel { background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; transition: border-color .15s, transform .24s, box-shadow .24s; min-width: 0; }
 .panel.active-pane { border-color: var(--accent); }
@@ -123,9 +132,9 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
 .card-stage { background: var(--code); border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; align-items: center; }
 #svg-card-wrapper { width: 100%; max-width: 520px; border: 1px solid var(--line); cursor: pointer; }
 .card-caption { margin-top: 10px; font: 11px/1.4 "JetBrains Mono", monospace; color: var(--dim); text-align: center; overflow-wrap: anywhere; }
-.player-box { background: var(--code); border: 1px solid var(--line); padding: 12px; }
+.player-box { background: #000000; border: 1px solid var(--line); padding: 12px; }
 .player-top { display: flex; align-items: center; gap: 12px; }
-.cover-box { width: 64px; height: 64px; border: 1px solid var(--line); overflow: hidden; flex-shrink: 0; background: var(--bg); }
+.cover-box { width: 64px; height: 64px; border: 1px solid var(--line); overflow: hidden; flex-shrink: 0; background: #000000; }
 .cover-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .player-info { flex: 1; min-width: 0; font-family: "JetBrains Mono", monospace; }
 .player-status-line { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; color: var(--accent); gap: 6px; flex-wrap: wrap; }
@@ -135,7 +144,7 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
 .player-time { margin-left: auto; font-size: 11px; color: var(--dim); }
 .progress-track { width: 100%; height: 6px; background: var(--line); margin-top: 10px; cursor: pointer; }
 .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width .25s linear; }
-.tracklist { margin-top: 10px; max-height: 140px; overflow-y: auto; border: 1px solid var(--line); background: var(--bg); font-family: "JetBrains Mono", monospace; font-size: 12px; }
+.tracklist { margin-top: 10px; max-height: 140px; overflow-y: auto; border: 1px solid var(--line); background: #000000; font-family: "JetBrains Mono", monospace; font-size: 12px; }
 .track-row { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--dim); padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; text-align: left; gap: 8px; }
 .track-row:last-child { border-bottom: 0; }
 .track-row.current { background: var(--code); color: var(--accent); font-weight: 700; }
@@ -186,7 +195,7 @@ body.mach-mode { --accent: #ff0055; filter: contrast(1.06); }
 <nav>
   <div class="nav-inner">
     <div class="nav-left">
-      <a class="nav-brand mono" href="https://laurentsainr.github.io/hyprsonic/index2.html">✈ hyprsonic</a>
+      <a class="nav-brand mono" href="https://laurentsainr.github.io/hyprsonic">✈ hyprsonic</a>
       <button type="button" onclick="toggleRofi()" class="primary" title="Launch Rofi Command Palette (Ctrl+K or /)"><i class="fa-solid fa-terminal"></i><span>ROFI</span></button>
       <button type="button" onclick="selectFromBar('pane-about')" id="ws-about" class="ws-btn active">[ 1: ABOUT ]</button>
       <button type="button" onclick="selectFromBar('pane-repos')" id="ws-repos" class="ws-btn">[ 2: REPOS ]</button>
@@ -241,7 +250,9 @@ body.mach-mode { --accent: #ff0055; filter: contrast(1.06); }
       </section>
 
       <section id="pane-specs" onclick="focusWindow('pane-specs')" class="panel">
+		<div class="panel-head"></i><span>About hyprsonic</span></span></div>
         <div class="panel-head"><span class="panel-title"><i class="fa-solid fa-sliders"></i><span>cat ~/.config/hypr</span></span><span class="ws-badge">WS 3</span></div>
+
         <div class="specs-grid">
           <div class="spec-cell"><div class="spec-label" data-i18n="specCompositor">Window Manager</div><div class="spec-val">Hyprland</div><div class="spec-sub">hyprland.lua</div></div>
           <div class="spec-cell"><div class="spec-label" data-i18n="specBar">Menu Bar</div><div class="spec-val">Waybar</div><div class="spec-sub">config.jsonc</div></div>
