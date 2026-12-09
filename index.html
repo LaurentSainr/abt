@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rastislavson // hyprsonic</title>
+<title>Rastio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -20,6 +20,13 @@
   --accent: #dc2626;
   --accent-fg: #ffffff;
   --code: #e4e4e7;
+  --next-song: #7f1d1d;
+  --next-song-bg: #d4d4d8;
+  --player-surface: #18181b;
+  --player-list: #e4e4e7;
+  --player-fg: #f4f4f5;
+  --player-sub: #d4d4d8;
+  --player-dim: #a1a1aa;
 }
 [data-theme="dark"] {
   --bg: #7e8389;
@@ -31,6 +38,13 @@
   --accent: #ef4444;
   --accent-fg: #ffffff;
   --code: #18181b;
+  --next-song: #fca5a5;
+  --next-song-bg: #27272a;
+  --player-surface: #09090b;
+  --player-list: #18181b;
+  --player-fg: #f4f4f5;
+  --player-sub: #d4d4d8;
+  --player-dim: #a1a1aa;
 }
 * { box-sizing: border-box; border-radius: 0; }
 html { scroll-behavior: smooth; }
@@ -66,7 +80,7 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
   #pane-specs { order: 3; }
   #pane-card  { order: 4; }
   #pane-music { order: 5; }
-  #pane-synth { order: 6; }
+  #pane-repolog { order: 6; }
 }
 .col-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .panel { background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; transition: border-color .15s, transform .24s, box-shadow .24s; min-width: 0; }
@@ -75,6 +89,7 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 14px; font: 12px/1.3 "JetBrains Mono", monospace; flex-wrap: wrap; }
 .panel-title { font-weight: 600; color: var(--fg); display: flex; align-items: center; gap: 8px; min-width: 0; }
 .panel-title i { color: var(--accent); flex-shrink: 0; }
+.head-right { display: flex; align-items: center; gap: 8px; }
 .ws-badge { font-size: 11px; font-weight: 700; color: var(--accent); border: 1px solid var(--accent); padding: 2px 6px; flex-shrink: 0; }
 
 /* about */
@@ -93,12 +108,17 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
 .chip { font: 11px/1.2 "JetBrains Mono", monospace; background: var(--code); border: 1px solid var(--line); color: var(--fg); padding: 5px 8px; }
 .chip i { color: var(--accent); margin-right: 5px; }
 
-/* specs */
-.specs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-family: "JetBrains Mono", monospace; }
-@media (max-width: 560px) { .specs-grid { grid-template-columns: repeat(2, 1fr); } }
-.spec-cell { background: var(--code); border: 1px solid var(--line); padding: 10px; min-width: 0; }
-.spec-label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--accent); }
+/* contact / specs */
+.specs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; font-family: "JetBrains Mono", monospace; }
+@media (max-width: 560px) { .specs-grid { grid-template-columns: 1fr; } }
+.spec-cell { background: var(--code); border: 1px solid var(--line); padding: 10px; min-width: 0; transition: border-color .12s; }
+.spec-cell.copyable { cursor: pointer; }
+.spec-cell:hover { border-color: var(--accent); }
+.spec-cell.full-span { grid-column: 1 / -1; }
+.spec-label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--accent); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .spec-val { font-size: 13px; font-weight: 700; color: var(--fg); margin-top: 3px; overflow-wrap: anywhere; }
+.spec-val a { color: var(--fg); text-decoration: none; }
+.spec-val a:hover { color: var(--accent); text-decoration: underline; }
 .spec-sub { font-size: 11px; color: var(--dim); margin-top: 2px; overflow-wrap: anywhere; }
 .panel-note { margin-top: 12px; font-size: 12px; color: var(--dim); font-family: "JetBrains Mono", monospace; }
 
@@ -127,42 +147,42 @@ main.wrap { padding-top: 24px; padding-bottom: 48px; }
 .repo-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 11px/1 "JetBrains Mono", monospace; color: var(--dim); border-top: 1px solid var(--line); padding-top: 8px; flex-wrap: wrap; }
 .lang-dot { width: 8px; height: 8px; display: inline-block; margin-right: 5px; }
 
-/* card & player & synth */
+/* card & player & repo log */
 .card-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .card-stage { background: var(--code); border: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; align-items: center; }
 #svg-card-wrapper { width: 100%; max-width: 520px; border: 1px solid var(--line); cursor: pointer; }
 .card-caption { margin-top: 10px; font: 11px/1.4 "JetBrains Mono", monospace; color: var(--dim); text-align: center; overflow-wrap: anywhere; }
-.player-box { background: #000000; border: 1px solid var(--line); padding: 12px; }
+.player-box { background: var(--player-surface); border: 1px solid var(--line); padding: 12px; }
 .player-top { display: flex; align-items: center; gap: 12px; }
-.cover-box { width: 64px; height: 64px; border: 1px solid var(--line); overflow: hidden; flex-shrink: 0; background: #000000; }
+.cover-box { width: 64px; height: 64px; border: 1px solid var(--line); overflow: hidden; flex-shrink: 0; background: var(--code); display: flex; align-items: center; justify-content: center; }
 .cover-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .player-info { flex: 1; min-width: 0; font-family: "JetBrains Mono", monospace; }
 .player-status-line { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; color: var(--accent); gap: 6px; flex-wrap: wrap; }
-.player-track-title { font-size: 14px; font-weight: 700; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-.player-album { font-size: 11px; color: var(--dim); }
+.player-track-title { font-size: 14px; font-weight: 700; color: var(--player-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.player-album { font-size: 11px; color: var(--player-sub); }
 .player-controls { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-.player-time { margin-left: auto; font-size: 11px; color: var(--dim); }
+.player-time { margin-left: auto; font-size: 11px; color: var(--player-dim); }
 .progress-track { width: 100%; height: 6px; background: var(--line); margin-top: 10px; cursor: pointer; }
 .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width .25s linear; }
-.tracklist { margin-top: 10px; max-height: 140px; overflow-y: auto; border: 1px solid var(--line); background: #000000; font-family: "JetBrains Mono", monospace; font-size: 12px; }
-.track-row { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--dim); padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; text-align: left; gap: 8px; }
+.tracklist { margin-top: 10px; max-height: 140px; overflow-y: auto; border: 1px solid var(--line); background: var(--player-list); font-family: "JetBrains Mono", monospace; font-size: 12px; }
+.track-row { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: var(--code); color: var(--fg); padding: 7px 10px; display: flex; align-items: center; justify-content: space-between; text-align: left; gap: 8px; }
+.track-row.upcoming { background: var(--next-song-bg); color: var(--next-song); }
+.track-row.upcoming:hover { border-color: var(--accent); color: var(--fg); }
 .track-row:last-child { border-bottom: 0; }
-.track-row.current { background: var(--code); color: var(--accent); font-weight: 700; }
-.synth-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; height: 148px; padding: 12px; background: var(--code); border: 1px solid var(--line); }
-.synth-bar { flex: 1; background: var(--accent); border-top: 2px solid var(--fg); will-change: height; }
-.synth-bar.alt { background: var(--dim); }
-.subtitle-box { margin-top: 12px; min-height: 92px; padding: 18px 16px; background: var(--code); border: 1px solid var(--line); border-left: 3px solid var(--accent); display: flex; align-items: center; justify-content: center; text-align: center; font: italic 15px/1.5 "JetBrains Mono", monospace; color: var(--fg); overflow-wrap: anywhere; }
+.track-row.current { background: var(--panel); color: var(--accent); font-weight: 700; }
 
-/* modal & toast */
-#rofi-modal { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, .72); padding: 16px; }
-#rofi-modal.open { display: flex; }
-.rofi-window { width: 100%; max-width: 520px; background: var(--panel); border: 2px solid var(--accent); font-family: "JetBrains Mono", monospace; }
-.rofi-bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bar); border-bottom: 1px solid var(--line); }
-.rofi-prompt { background: var(--accent); color: var(--accent-fg); font-size: 11px; font-weight: 700; padding: 3px 7px; }
-.rofi-bar input { flex: 1; background: transparent; border: 0; color: var(--fg); font: 13px/1.4 "JetBrains Mono", monospace; outline: none; min-width: 0; }
-.rofi-list { max-height: 280px; overflow-y: auto; padding: 6px; }
-.rofi-item { width: 100%; display: flex; align-items: center; gap: 10px; text-align: left; background: transparent; border: 1px solid transparent; color: var(--fg); padding: 8px 10px; font-size: 12px; white-space: normal; }
-.rofi-item.selected, .rofi-item:hover { background: var(--code); border-color: var(--accent); color: var(--accent); }
+.repolog-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font: 11px/1.3 "JetBrains Mono", monospace; color: var(--dim); flex-wrap: wrap; }
+.repolog-list { max-height: 280px; overflow-y: auto; background: var(--code); border: 1px solid var(--line); font-family: "JetBrains Mono", monospace; }
+.repolog-entry { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 8px 11px; border-bottom: 1px solid var(--line); font-size: 12px; flex-wrap: wrap; }
+.repolog-entry:last-child { border-bottom: 0; }
+.repolog-main { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.repolog-date { color: var(--accent); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.repolog-name { color: var(--fg); font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
+.repolog-name:hover { color: var(--accent); text-decoration: underline; }
+.repolog-lang { color: var(--dim); font-size: 11px; }
+.repolog-stats { color: var(--dim); font-size: 11px; white-space: nowrap; }
+
+/* toast */
 #hypr-toast { position: fixed; right: 16px; bottom: 16px; z-index: 60; background: var(--panel); color: var(--fg); border: 1px solid var(--accent); border-left: 4px solid var(--accent); padding: 10px 14px; font: 12px/1.3 "JetBrains Mono", monospace; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .2s, transform .2s; }
 #hypr-toast.show { opacity: 1; transform: translateY(0); }
 footer { border-top: 1px solid var(--line); padding: 22px 0; color: var(--fg); font-size: 13px; }
@@ -183,8 +203,6 @@ body.mach-mode { --accent: #ff0055; filter: contrast(1.06); }
   .panel { padding: 14px; }
   .card-stage { padding: 12px; }
   .player-top { align-items: flex-start; }
-  .synth-bars { height: 116px; gap: 4px; padding: 10px; }
-  .subtitle-box { padding: 14px 12px; font-size: 13px; }
   footer { padding: 16px 0; text-align: center; }
 }
 </style>
@@ -195,18 +213,17 @@ body.mach-mode { --accent: #ff0055; filter: contrast(1.06); }
 <nav>
   <div class="nav-inner">
     <div class="nav-left">
-      <a class="nav-brand mono" href="https://laurentsainr.github.io/hyprsonic">✈ hyprsonic</a>
-      <button type="button" onclick="toggleRofi()" class="primary" title="Launch Rofi Command Palette (Ctrl+K or /)"><i class="fa-solid fa-terminal"></i><span>ROFI</span></button>
+      <a class="nav-brand mono" href="https://github.com/LaurentSainr/herbstflug">✈ Herbstflug</a>
       <button type="button" onclick="selectFromBar('pane-about')" id="ws-about" class="ws-btn active">[ 1: ABOUT ]</button>
       <button type="button" onclick="selectFromBar('pane-repos')" id="ws-repos" class="ws-btn">[ 2: REPOS ]</button>
-      <button type="button" onclick="selectFromBar('pane-specs')" id="ws-specs" class="ws-btn">[ 3: SPECS ]</button>
+      <button type="button" onclick="selectFromBar('pane-specs')" id="ws-specs" class="ws-btn">[ 3: CONTACT ]</button>
       <button type="button" onclick="selectFromBar('pane-card')" id="ws-card" class="ws-btn">[ 4: CARD ]</button>
-      <button type="button" onclick="selectFromBar('pane-music')" id="ws-music" class="ws-btn">[ 5: YE ]</button>
-      <button type="button" onclick="selectFromBar('pane-synth')" id="ws-synth" class="ws-btn">[ 6: SYNTH ]</button>
+      <button type="button" onclick="selectFromBar('pane-music')" id="ws-music" class="ws-btn">[ 5: ЧЁРНЫЙ ]</button>
+      <button type="button" onclick="selectFromBar('pane-repolog')" id="ws-repolog" class="ws-btn">[ 6: REPO LOG ]</button>
     </div>
 
     <div class="nav-right">
-      <span class="nav-tag">IG: @Laurentsainr</span>
+      <span class="nav-tag">XMPP: rastio@jabber.one</span>
       <button type="button" onclick="toggleLanguage()" id="lang-toggle-btn" title="Translate page / Preložiť do slovenčiny"><i class="fa-solid fa-language"></i><span id="lang-label">EN</span></button>
       <button type="button" onclick="toggleTheme()" id="theme-toggle-btn" title="Toggle light and dark theme"><i id="theme-icon" class="fa-solid fa-sun"></i><span id="theme-label">Light</span></button>
       <span class="nav-tag"><i class="fa-regular fa-clock"></i><span id="local-clock">10:00:00 CET</span></span>
@@ -229,55 +246,73 @@ body.mach-mode { --accent: #ff0055; filter: contrast(1.06); }
               <path d="M70 14 L74 44 L118 104 L118 112 L74 96 L72 122 L84 130 L56 130 L68 122 L66 96 L22 112 L22 104 L66 44 Z" fill="var(--accent)"/>
               <line x1="70" y1="14" x2="70" y2="126" stroke="var(--fg)" stroke-width="1.2" opacity="0.8"/>
             </svg>
-            <span class="emblem-label">HYPRSONIC</span>
+            <span class="emblem-label">HERBSTFLUG</span>
           </div>
           <div>
             <div class="neo-row"><span class="neo-k">USER</span><span>:: <strong>rastislavson</strong></span></div>
-            <div class="neo-row"><span class="neo-k">HOST</span><span>:: hyprsonic</span></div>
+            <div class="neo-row"><span class="neo-k">HOST</span><span>:: Herbstflug</span></div>
             <div class="neo-row"><span class="neo-k">GITHUB</span><span>:: <a href="https://github.com/Laurentsainr" target="_blank" rel="noopener">@Laurentsainr</a></span></div>
-            <div class="neo-row"><span class="neo-k">WM</span><span>:: Hyprland</span></div>
-            <div class="neo-row"><span class="neo-k">BAR</span><span>:: Waybar + Rofi + SwayNC</span></div>
-            <div class="neo-row"><span class="neo-k">THEME</span><span>:: hyprsonic</span></div>
+            <div class="neo-row"><span class="neo-k">WM</span><span>:: HerbstluftWM</span></div>
+            <div class="neo-row"><span class="neo-k">BAR</span><span>:: Waybar + SwayNC</span></div>
+            <div class="neo-row"><span class="neo-k">THEME</span><span>:: Herbstflug</span></div>
           </div>
         </div>
-        <p id="about-bio-text" class="bio-copy">Servus, I'm <strong>Rastislavson</strong>. I make and edit software tools, larp Linux and hyprland, and maintain my Concorde-inspired Hyprland dotfile setup (<code>hyprsonic</code>).</p>
+        <p id="about-bio-text" class="bio-copy">Servus, I'm <strong>Rastislavson</strong>. I make and edit software tools, larp Linux and HerbstluftWM, and maintain my Concorde-inspired HerbstluftWM dotfile setup (<code>Herbstflug</code>).</p>
         <div class="chip-row">
           <span class="chip"><i class="fa-solid fa-terminal"></i><span data-i18n="chipLinux">Linux larp</span></span>
           <span class="chip"><i class="fa-solid fa-code"></i><span data-i18n="chipTools">Web and CLI</span></span>
           <span class="chip"><i class="fa-solid fa-plane"></i><span data-i18n="chipConcorde">Concorde</span></span>
-          <span class="chip"><i class="fa-solid fa-microchip"></i><span data-i18n="chipHardware">hyprsonic</span></span>
+          <span class="chip"><i class="fa-solid fa-microchip"></i><span data-i18n="chipHardware">Herbstflug</span></span>
         </div>
       </section>
 
       <section id="pane-specs" onclick="focusWindow('pane-specs')" class="panel">
-		<div class="panel-head"></i><span>About hyprsonic</span></span></div>
-        <div class="panel-head"><span class="panel-title"><i class="fa-solid fa-sliders"></i><span>cat ~/.config/hypr</span></span><span class="ws-badge">WS 3</span></div>
+        <div class="panel-head"><span class="panel-title"><i class="fa-solid fa-address-book"></i><span>contact --channels</span></span><span class="ws-badge">WS 3</span></div>
 
         <div class="specs-grid">
-          <div class="spec-cell"><div class="spec-label" data-i18n="specCompositor">Window Manager</div><div class="spec-val">Hyprland</div><div class="spec-sub">hyprland.lua</div></div>
-          <div class="spec-cell"><div class="spec-label" data-i18n="specBar">Menu Bar</div><div class="spec-val">Waybar</div><div class="spec-sub">config.jsonc</div></div>
-          <div class="spec-cell"><div class="spec-label" data-i18n="specTerminal">Terminal</div><div class="spec-val">Kitty</div><div class="spec-sub">kitty.conf</div></div>
-          <div class="spec-cell"><div class="spec-label" data-i18n="specLauncher">Launcher</div><div class="spec-val">Rofi</div><div class="spec-sub">config.rasi</div></div>
-          <div class="spec-cell"><div class="spec-label" data-i18n="specNotif">Notifications</div><div class="spec-val">SwayNC</div><div class="spec-sub">swaync/style.css</div></div>
-          <div class="spec-cell"><div class="spec-label" data-i18n="specTheme">my own theme Engine</div><div class="spec-val">theme.sh</div><div class="spec-sub">sun.py + wallpapers</div></div>
+          <div class="spec-cell full-span">
+            <div class="spec-label"><span data-i18n="contactMail">Email</span><i class="fa-solid fa-envelope"></i></div>
+            <div class="spec-val"><a href="mailto:rasto@rastislavson.name" onclick="event.stopPropagation()">rasto@rastislavson.name</a></div>
+            <div class="spec-sub" data-i18n="contactMailSub">Direct mail</div>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-label"><span>GitHub</span><i class="fa-brands fa-github"></i></div>
+            <div class="spec-val"><a href="https://github.com/Laurentsainr" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">@Laurentsainr</a></div>
+            <div class="spec-sub" data-i18n="contactGithubSub">Repos &amp; code</div>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-label"><span>Instagram</span><i class="fa-brands fa-instagram"></i></div>
+            <div class="spec-val"><a href="https://instagram.com/Rastislavson" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">@Rastislavson</a></div>
+            <div class="spec-sub" data-i18n="contactIgSub">Social / DMs</div>
+          </div>
+          <div class="spec-cell copyable" onclick="copyContactValue(event, 'laurentsainr', 'Discord')">
+            <div class="spec-label"><span>Discord</span><i class="fa-brands fa-discord"></i></div>
+            <div class="spec-val">laurentsainr</div>
+            <div class="spec-sub" data-i18n="contactCopySub">Click to copy</div>
+          </div>
+          <div class="spec-cell copyable" onclick="copyContactValue(event, 'rastio@jabbers.one', 'XMPP')">
+            <div class="spec-label"><span>XMPP</span><i class="fa-solid fa-comments"></i></div>
+            <div class="spec-val"><a href="xmpp:rastio@jabbers.one" onclick="event.stopPropagation()">rastio@jabbers.one</a></div>
+            <div class="spec-sub" data-i18n="contactXmppSub">Open client or click cell to copy</div>
+          </div>
         </div>
-        <div class="panel-note" data-i18n="rofiHint">Press <kbd>/</kbd> or <kbd>Ctrl+K</kbd> for Rofi</div>
+        <div class="panel-note" data-i18n="contactHint">XMPP communication is preffered!!</div>
       </section>
 
       <section id="pane-music" onclick="focusWindow('pane-music')" class="panel">
         <div class="panel-head"><span class="panel-title"><i class="fa-solid fa-compact-disc" id="yeezus-disc-icon"></i><span>cmus</span></span><span class="ws-badge">WS 5</span></div>
         <div class="player-box">
           <div class="player-top">
-            <div class="cover-box"><img src="./assets/yeezus.jpg" alt="Kanye West - Yeezus Album Cover" onerror="this.onerror=null;this.src='https://placehold.co/160x160/111113/ef4444?text=YEEZUS';"></div>
+            <div class="cover-box"><img src="./assets/yeezus.jpg" alt="Чёрный альбом Cover" onerror="this.onerror=null;this.src='https://placehold.co/160x160/111113/ef4444?text=YEEZUS';"></div>
             <div class="player-info">
-              <div class="player-status-line"><span id="yeezus-status-badge">▶ PLAYING (VISUAL)</span><span id="yeezus-track-index">01 / 10</span></div>
-              <div id="yeezus-track-title" class="player-track-title">On Sight</div>
-              <div class="player-album">Kanye West — Yeezus</div>
+              <div class="player-status-line"><span id="yeezus-status-badge">▶ PLAYING (VISUAL)</span><span id="yeezus-track-index">01 / 08</span></div>
+              <div id="yeezus-track-title" class="player-track-title">Кончится лето</div>
+              <div id="yeezus-album-label" class="player-album">Кино — Чёрный альбом</div>
               <div class="player-controls">
                 <button type="button" onclick="prevYeezusTrack(event)" title="Previous Track"><i class="fa-solid fa-backward-step"></i></button>
                 <button type="button" onclick="toggleYeezusPlay(event)" id="yeezus-play-btn" class="primary" title="Pause / Resume Timer"><i class="fa-solid fa-pause"></i></button>
                 <button type="button" onclick="nextYeezusTrack(event)" title="Next Track"><i class="fa-solid fa-forward-step"></i></button>
-                <span class="player-time"><span id="yeezus-elapsed">0:00</span>/<span id="yeezus-duration">2:36</span></span>
+                <span class="player-time"><span id="yeezus-elapsed">0:00</span>/<span id="yeezus-duration">5:56</span></span>
               </div>
             </div>
           </div>
@@ -316,33 +351,26 @@ body.mach-mode { --accent: #ff0055; filter: contrast(1.06); }
         </div>
       </section>
 
-      <section id="pane-synth" onclick="focusWindow('pane-synth')" class="panel">
-        <div class="panel-head"><span class="panel-title"><i class="fa-solid fa-wave-square"></i><span data-i18n="synthTitle">SYNTH//SUBTITLES</span></span><span class="ws-badge">WS 6</span></div>
-        <div id="synth-bars" class="synth-bars">
-          <span class="synth-bar" style="height:35%"></span><span class="synth-bar alt" style="height:55%"></span>
-          <span class="synth-bar" style="height:45%"></span><span class="synth-bar alt" style="height:75%"></span>
-          <span class="synth-bar" style="height:60%"></span><span class="synth-bar alt" style="height:50%"></span>
-          <span class="synth-bar" style="height:65%"></span><span class="synth-bar alt" style="height:40%"></span>
-          <span class="synth-bar" style="height:55%"></span><span class="synth-bar alt" style="height:35%"></span>
+      <section id="pane-repolog" onclick="focusWindow('pane-repolog')" class="panel">
+        <div class="panel-head">
+          <span class="panel-title"><i class="fa-solid fa-list-ul"></i><span>repo log --updated</span></span>
+          <div class="head-right">
+            <button type="button" onclick="syncRepoLog(event)"><i class="fa-solid fa-rotate"></i><span data-i18n="refreshLog">Refresh</span></button>
+            <span class="ws-badge">WS 6</span>
+          </div>
         </div>
-        <div class="subtitle-box"><span id="synth-subtitle-text">„Yeezy season approaching...“</span></div>
+        <div class="repolog-meta">
+          <span id="repolog-source-label">SOURCE // @Laurentsainr</span>
+          <span id="repolog-total-label">0 entries</span>
+        </div>
+        <div id="repolog-list" class="repolog-list">
+          <div class="repolog-entry"><span style="color:var(--dim)">Loading repository log...</span></div>
+        </div>
       </section>
     </div>
 
   </div>
 </main>
-
-<!-- launcher -->
-<div id="rofi-modal" onclick="closeRofiOnBackdrop(event)">
-  <div class="rofi-window">
-    <div class="rofi-bar">
-      <span class="rofi-prompt">rofi -drun</span>
-      <input id="rofi-search" oninput="filterRofiCommands()" type="text" placeholder="Type command or jump to workspace...">
-      <button type="button" onclick="toggleRofi()">[ESC]</button>
-    </div>
-    <div id="rofi-list" class="rofi-list"></div>
-  </div>
-</div>
 
 <!-- toast -->
 <div id="hypr-toast"><span id="hypr-toast-msg">Notification</span></div>
@@ -351,32 +379,50 @@ body.mach-mode { --accent: #ff0055; filter: contrast(1.06); }
 
 <script>
 // fallback data
-const FALLBACK_REPOS = [{ name: "hyprsonic", description: "Concorde-themed Hyprland Wayland desktop configuration with dynamic dark/light theme scripts, Waybar, Rofi, Kitty, and SwayNC.", language: "Lua", stargazers_count: 1, forks_count: 0, html_url: "https://github.com/Laurentsainr", updated_at: "2026-12-01T12:00:00Z" }];
+const FALLBACK_REPOS = [{ name: "Herbstflug", description: "Concorde-themed HerbstluftWM desktop configuration with dynamic dark/light theme scripts, Waybar, Kitty, and SwayNC.", language: "Lua", stargazers_count: 1, forks_count: 0, html_url: "https://github.com/Laurentsainr", updated_at: "2026-12-01T12:00:00Z" }];
 let currentRepos = [], selectedLang = 'ALL', cardSide = 'FRONT', currentLang = 'EN';
 
 // text stuff
 const I18N = {
   EN: {
-    wsAbout: '[ 1: ABOUT ]', wsRepos: '[ 2: REPOS ]', wsSpecs: '[ 3: SPECS ]', wsCard: '[ 4: CARD ]', wsMusic: '[ 5: YE ]', wsSynth: '[ 6: SYNTH ]',
-    bioHTML: `Servus, I'm <strong>Rastislavson</strong>. I make and edit software tools, larp Linux and hyprland, and maintain my Concorde-inspired Hyprland dotfile setup (<code>hyprsonic</code>).`,
-    chipLinux: 'Linux larp', chipTools: 'Web and CLI', chipConcorde: 'Concorde', chipHardware: 'hyprsonic',
-    specCompositor: 'Compositor', specBar: 'Status Bar', specTerminal: 'Terminal', specLauncher: 'Launcher', specNotif: 'Notifications', specTheme: 'my own theme Engine',
-    rofiHint: `Press <kbd>/</kbd> or <kbd>Ctrl+K</kbd> for Rofi`, syncRepos: 'Sync Repos', filterPlaceholder: 'Filter repos...', flipSide: 'Flip Side', downloadBtn: 'Download',
+    wsAbout: '[ 1: ABOUT ]', wsRepos: '[ 2: REPOS ]', wsSpecs: '[ 3: CONTACT ]', wsCard: '[ 4: CARD ]', wsMusic: '[ 5: ЧЁРНЫЙ ]', wsRepolog: '[ 6: REPO LOG ]',
+    bioHTML: `Servus, I'm <strong>Rastislavson</strong>. I make and edit software tools, larp Linux and HerbstluftWM, and maintain my Concorde-inspired HerbstluftWM dotfile setup (<code>Herbstflug</code>).`,
+    chipLinux: 'Linux larp', chipTools: 'Web and CLI', chipConcorde: 'Concorde', chipHardware: 'Herbstflug',
+    contactMail: 'Email', contactMailSub: 'Direct mail',
+    contactGithubSub: 'Repos & code', contactIgSub: 'Social / DMs', contactCopySub: 'Click to copy', contactXmppSub: 'Open client or click cell to copy',
+    contactHint: 'Click a copyable channel or select a workspace in the top bar', syncRepos: 'Sync Repos', filterPlaceholder: 'Filter repos...', flipSide: 'Flip Side', downloadBtn: 'Download',
     cardNoteHTML: `<strong>Rastislavson</strong> (<span>@Laurentsainr</span>) • Click card to flip`, noDesc: 'No description provided.', noRepos: 'No matching repositories found in workspace.',
-    playingVisual: '▶ PLAYING ', pausedVisual: '❚❚ PAUSED', synthTitle: 'SYNTH//SUBTITLES',
+    playingVisual: '▶ PLAYING ', pausedVisual: '❚❚ PAUSED', albumLabel: 'Кино — Чёрный альбом',
+    refreshLog: 'Refresh',
     cardRole: 'Unemployed student', cardLabelGithub: 'GITHUB', cardLabelIg: 'IG', cardLabelMail: 'MAIL', cardSideFront: 'FRONT', cardSideBack: 'BACK'
   },
   SK: {
-    wsAbout: '[ 1: O ]', wsRepos: '[ 2: REPOZITÁRE ]', wsSpecs: '[ 3: KONFIG ]', wsCard: '[ 4: VIZITKA ]', wsMusic: '[ 5: YE ]', wsSynth: '[ 6: SYNTH ]',
-    bioHTML: `Servus, som <strong>Rastislavson</strong>. Tvorím a upravujem softvérové nástroje, larpujem Linux a hyprland. A spravujem vlastnú Hyprland konfiguráciu inšpirovanú Concordom (<code>hyprsonic</code>).`,
-    chipLinux: 'Linux larp', chipTools: 'Web & CLI', chipConcorde: 'Concorde', chipHardware: 'hyprsonic',
-    specCompositor: 'Kompozitor', specBar: 'Stavový bar', specTerminal: 'Terminál', specLauncher: 'launcher', specNotif: 'Notifikácie', specTheme: 'Témy',
-    rofiHint: `Stlačte <kbd>/</kbd> alebo <kbd>Ctrl+K</kbd> pre Rofi`, syncRepos: 'Obnoviť repozitáre', filterPlaceholder: 'Filtrovať repozitáre...', flipSide: 'Otočiť stranu', downloadBtn: 'Stiahnuť',
+    wsAbout: '[ 1: O ]', wsRepos: '[ 2: REPOZITÁRE ]', wsSpecs: '[ 3: KONTAKT ]', wsCard: '[ 4: VIZITKA ]', wsMusic: '[ 5: ЧЁРНЫЙ ]', wsRepolog: '[ 6: LOG REPOZITÁROV ]',
+    bioHTML: `Servus, som <strong>Rastislavson</strong>. Tvorím a upravujem softvérové nástroje, larpujem Linux a HerbstluftWM a spravujem vlastnú HerbstluftWM konfiguráciu inšpirovanú Concordom (<code>Herbstflug</code>).`,
+    chipLinux: 'Linux larp', chipTools: 'Web & CLI', chipConcorde: 'Concorde', chipHardware: 'Herbstflug',
+    contactMail: 'E-mail', contactMailSub: 'Priamy e-mail',
+    contactGithubSub: 'Repozitáre a kód', contactIgSub: 'Sociálne siete / DM', contactCopySub: 'Kliknite pre skopírovanie', contactXmppSub: 'Otvoriť klienta alebo skopírovať',
+    contactHint: 'XPPS je preferované!!', syncRepos: 'Obnoviť repozitáre', filterPlaceholder: 'Filtrovať repozitáre...', flipSide: 'Otočiť stranu', downloadBtn: 'Stiahnuť',
     cardNoteHTML: `<strong>Rastislavson</strong> (<span>@Laurentsainr</span>) • Kliknite pre otočenie`, noDesc: 'Bez popisu.', noRepos: 'Nenašli sa žiadne zodpovedajúce repozitáre.',
-    playingVisual: '▶ PREHRÁVA SA', pausedVisual: '❚❚ POZASTAVENÉ', synthTitle: 'SYNTETIZÁTOR // TITULKY',
+    playingVisual: '▶ PREHRÁVA SA', pausedVisual: '❚❚ POZASTAVENÉ', albumLabel: 'Кино — Чёрный альбом',
+    refreshLog: 'Obnoviť',
     cardRole: 'Nezamestnaný študent', cardLabelGithub: 'GITHUB', cardLabelIg: 'IG', cardLabelMail: 'E-MAIL', cardSideFront: 'PREDNÁ', cardSideBack: 'ZADNÁ'
   }
 };
+
+function copyContactValue(event, value, label) {
+  event?.stopPropagation();
+  focusWindow('pane-specs');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(value).then(() => {
+      showToast(`${label} copied -> ${value}`);
+    }).catch(() => {
+      showToast(`${label}: ${value}`);
+    });
+  } else {
+    showToast(`${label}: ${value}`);
+  }
+}
 
 function toggleLanguage() {
   currentLang = currentLang === 'EN' ? 'SK' : 'EN';
@@ -389,21 +435,23 @@ function applyLanguage() {
   document.documentElement.lang = currentLang.toLowerCase();
   const langLabel = document.getElementById('lang-label');
   if (langLabel) langLabel.textContent = currentLang;
-  for (const [id, text] of Object.entries({ 'ws-about': dict.wsAbout, 'ws-repos': dict.wsRepos, 'ws-specs': dict.wsSpecs, 'ws-card': dict.wsCard, 'ws-music': dict.wsMusic, 'ws-synth': dict.wsSynth })) {
+  for (const [id, text] of Object.entries({ 'ws-about': dict.wsAbout, 'ws-repos': dict.wsRepos, 'ws-specs': dict.wsSpecs, 'ws-card': dict.wsCard, 'ws-music': dict.wsMusic, 'ws-repolog': dict.wsRepolog })) {
     const el = document.getElementById(id);
     if (el) el.textContent = text;
   }
   const bioEl = document.getElementById('about-bio-text');
   if (bioEl) bioEl.innerHTML = dict.bioHTML;
+  const albumEl = document.getElementById('yeezus-album-label');
+  if (albumEl) albumEl.textContent = dict.albumLabel;
   const cardNoteEl = document.getElementById('card-footer-note');
   if (cardNoteEl) cardNoteEl.innerHTML = dict.cardNoteHTML;
   const searchInput = document.getElementById('repo-search-input');
   if (searchInput) searchInput.placeholder = dict.filterPlaceholder;
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
-    if (dict[key]) el[key === 'rofiHint' ? 'innerHTML' : 'textContent'] = dict[key];
+    if (dict[key]) el.textContent = dict[key];
   });
-  renderRepos(); updateYeezusUI(); updateCardSideLabel(); updateBusinessCard();
+  renderRepos(); renderRepoLog(); updateYeezusUI(); updateCardSideLabel(); updateBusinessCard();
 }
 
 function updateCardSideLabel() {
@@ -413,54 +461,59 @@ function updateCardSideLabel() {
 
 const LANG_COLORS = { Lua: '#ef4444', TypeScript: '#f87171', JavaScript: '#dc2626', Python: '#991b1b', Rust: '#f43f5e', 'C++': '#e11d48', C: '#a1a1aa', Shell: '#fca5a5', HTML: '#ef4444', CSS: '#b91c1c', Go: '#f87171', Java: '#991b1b', 'C#': '#dc2626' };
 
-// tracks
+// Чёрный альбом (Kino, 1990)
 const YEEZUS_TRACKS = [
-  { title: 'On Sight', duration: 156, freq: 110, subtitles: ['„Yeezy season approaching...“', '„Fuck whatever y’all been hearing...“', '„A monster about to come alive again...“', '„How much do I not give a fuck? Let me show you right now...“'] },
-  { title: 'Black Skinhead', duration: 188, freq: 130.81, subtitles: ['„For my theme song, my leather black jeans on...“', '„Four in the morning, and I’m zoning...“', '„Middle America packed in, came to see me in my black skin...“'] },
-  { title: 'I Am a God', duration: 231, freq: 98, subtitles: ['„I am a God, even though I’m a man of God...“', '„Hurry up with my damn massage...“', '„Hurry up with my damn croissants...“'] },
-  { title: 'New Slaves', duration: 256, freq: 146.83, subtitles: ['„My mama was raised in the era when clean water was only served to the fairer skin...“', '„You see it’s broke nigga racism, that’s that don’t touch anything in the store...“', '„I won’t end this high, not this time again...“'] },
-  { title: 'Hold My Liquor', duration: 326, freq: 123.47, subtitles: ['„I can’t handle no liquor, but these bitches can’t handle me...“', '„Bitch, I’m back out my coma...“', '„Waking up on your sofa...“'] },
-  { title: "I'm In It", duration: 234, freq: 116.54, subtitles: ['„Damn, your lips very soft...“', '„Time to take it too far now...“', '„Star Wars fur, yeah I’m rocking Chewbacca...“'] },
-  { title: 'Blood on the Leaves', duration: 360, freq: 164.81, subtitles: ['„Strange fruit hanging from the poplar trees...“', '„I just need to clear my mind now...“', '„So let’s get on with it, we could’ve been somebody...“'] },
-  { title: 'Guilt Trip', duration: 243, freq: 138.59, subtitles: ['„I need to call it off, I need to make it known...“', '„If you love me so much then why’d you let me go?“'] },
-  { title: 'Send It Up', duration: 178, freq: 103.83, subtitles: ['„Reliving the past, your loss...“', '„We can send this bitch up, it can’t go down...“'] },
-  { title: 'Bound 2', duration: 229, freq: 174.61, subtitles: ['„B-B-B-B-Bound to fall in love...“', '„Uh-huh, honey...“', '„I know you’re tired of loving, of loving with nobody to love...“'] }
+  { title: 'Кончится лето', duration: 356 },
+  { title: 'Красно-жёлтые дни', duration: 349 },
+  { title: 'Нам с тобой', duration: 286 },
+  { title: 'Солнечные дни', duration: 202 },
+  { title: 'Мама анархия', duration: 171 },
+  { title: 'Кукушка', duration: 400 },
+  { title: 'Когда твоя девушка больна', duration: 263 },
+  { title: 'Муравейник', duration: 337 }
 ];
 
-let yeezusIndex = 0, yeezusElapsed = 0, yeezusPlaying = true, synthAudioEnabled = false, synthAudioCtx = null;
+let yeezusIndex = 0, yeezusElapsed = 0, yeezusPlaying = true;
 
-// sound pulse
-function triggerSynthPulse(baseFreq) {
-  if (!synthAudioEnabled || !yeezusPlaying || !synthAudioCtx) return;
-  try {
-    const now = synthAudioCtx.currentTime, osc = synthAudioCtx.createOscillator(), filter = synthAudioCtx.createBiquadFilter(), gain = synthAudioCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(baseFreq * [1, 1.25, 1.5, 1.875][yeezusElapsed % 4], now);
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(520, now);
-    filter.frequency.exponentialRampToValueAtTime(180, now + 0.85);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.045, now + 0.14);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.92);
-    osc.connect(filter); filter.connect(gain); gain.connect(synthAudioCtx.destination);
-    osc.start(now); osc.stop(now + 0.95);
-  } catch (e) {}
+// repo log
+function renderRepoLog() {
+  const listEl = document.getElementById('repolog-list');
+  const totalEl = document.getElementById('repolog-total-label');
+  const sourceEl = document.getElementById('repolog-source-label');
+  const username = document.getElementById('gh-username-input')?.value.trim() || 'Laurentsainr';
+  if (!listEl) return;
+
+  if (sourceEl) sourceEl.textContent = `SOURCE // @${username}`;
+  if (totalEl) totalEl.textContent = `${currentRepos.length} entr${currentRepos.length === 1 ? 'y' : 'ies'}`;
+
+  if (!currentRepos.length) {
+    listEl.innerHTML = '<div class="repolog-entry"><span style="color:var(--dim)">No repositories in log.</span></div>';
+    return;
+  }
+
+  const sorted = [...currentRepos].sort((a, b) => new Date(b.updated_at || 0) - new Date(a.updated_at || 0));
+  listEl.innerHTML = sorted.map(repo => {
+    const stamp = repo.updated_at ? new Date(repo.updated_at).toISOString().replace('T', ' ').slice(0, 16) : '---- -- -- --:--';
+    return `
+      <div class="repolog-entry">
+        <div class="repolog-main">
+          <span class="repolog-date">[${escapeHTML(stamp)}]</span>
+          <a class="repolog-name" href="${escapeHTML(repo.html_url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">${escapeHTML(repo.name)}</a>
+          <span class="repolog-lang">${escapeHTML(repo.language || 'Repo')}</span>
+        </div>
+        <span class="repolog-stats">★ ${repo.stargazers_count ?? 0} • ⑂ ${repo.forks_count ?? 0}</span>
+      </div>
+    `;
+  }).join('');
 }
 
-// bars (faster wave)
-let synthBarLevels = [35, 55, 45, 75, 60, 50, 65, 40, 55, 35];
-function animateSynthWave(timestamp) {
-  const t = (timestamp || 0) * 0.0085;
-  document.querySelectorAll('.synth-bar').forEach((bar, idx) => {
-    const target = yeezusPlaying ? 20 + 64 * (0.5 + 0.34 * Math.sin(t + idx * 0.9) + 0.22 * Math.cos(t * 2.1 - idx * 1.2)) : 12;
-    synthBarLevels[idx] += (target - synthBarLevels[idx]) * 0.28;
-    bar.style.height = `${synthBarLevels[idx].toFixed(1)}%`;
-  });
-  requestAnimationFrame(animateSynthWave);
+function syncRepoLog(event) {
+  event?.stopPropagation();
+  fetchGithubRepos(false);
 }
 
 // focus & top-bar tile actions
-const WS_MAP = { 'pane-about': 'ws-about', 'pane-repos': 'ws-repos', 'pane-specs': 'ws-specs', 'pane-card': 'ws-card', 'pane-music': 'ws-music', 'pane-synth': 'ws-synth' };
+const WS_MAP = { 'pane-about': 'ws-about', 'pane-repos': 'ws-repos', 'pane-specs': 'ws-specs', 'pane-card': 'ws-card', 'pane-music': 'ws-music', 'pane-repolog': 'ws-repolog' };
 function focusWindow(paneId) {
   document.querySelectorAll('.panel').forEach(el => el.classList.remove('active-pane'));
   document.getElementById(paneId)?.classList.add('active-pane');
@@ -481,7 +534,7 @@ function selectFromBar(paneId) {
   } else if (paneId === 'pane-repos') {
     fetchGithubRepos();
   } else if (paneId === 'pane-specs') {
-    showToast('hyprland.lua + waybar + rofi reloaded');
+    showToast('contact // mail, github, ig, discord, xmpp');
   } else if (paneId === 'pane-card') {
     showToast('svg-viewer // focused');
   } else if (paneId === 'pane-music') {
@@ -489,10 +542,9 @@ function selectFromBar(paneId) {
     updateYeezusUI();
     renderYeezusTracklist();
     showToast(`cmus // ${YEEZUS_TRACKS[yeezusIndex].title}`);
-  } else if (paneId === 'pane-synth') {
-    yeezusElapsed += 5;
-    updateYeezusUI();
-    showToast('synth // skipped subtitle frame');
+  } else if (paneId === 'pane-repolog') {
+    renderRepoLog();
+    showToast('repo log // synced with repos');
   }
 }
 
@@ -534,12 +586,12 @@ async function fetchGithubRepos(isInitialLoad = false) {
     const data = await res.json();
     if (Array.isArray(data)) {
       currentRepos = data; selectedLang = 'ALL';
-      buildLanguageFilters(); renderRepos();
+      buildLanguageFilters(); renderRepos(); renderRepoLog();
       if (!isInitialLoad) showToast(`Synced ${data.length} public repositories for @${username}`);
     }
   } catch (err) {
     currentRepos = [...FALLBACK_REPOS]; selectedLang = 'ALL';
-    buildLanguageFilters(); renderRepos();
+    buildLanguageFilters(); renderRepos(); renderRepoLog();
     showToast(`GitHub API rate-limited or offline (${err.message}). Showing fallback.`);
   } finally { syncIcon?.classList.remove('fa-spin'); }
 }
@@ -585,7 +637,7 @@ function renderRepos() {
 }
 
 // card svg
-const LOCKED_CARD_DATA = Object.freeze({ name: 'Rastislavson', gh: '@Laurentsainr', ig: '@Rastislavson', mail: 'rastislavson@yahoo.com' });
+const LOCKED_CARD_DATA = Object.freeze({ name: 'Rastislavson', gh: '@Laurentsainr', ig: '@Rastislavson', mail: 'rasto@rastislavson.name' });
 function generateBusinessCardSVGString() {
   const dict = I18N[currentLang], name = escapeXML(LOCKED_CARD_DATA.name), role = escapeXML(dict.cardRole);
   const gh = escapeXML(LOCKED_CARD_DATA.gh), ig = escapeXML(LOCKED_CARD_DATA.ig), mail = escapeXML(LOCKED_CARD_DATA.mail);
@@ -616,15 +668,15 @@ function updateBusinessCard() {
 function flipCard(event) { event?.stopPropagation(); cardSide = cardSide === 'FRONT' ? 'BACK' : 'FRONT'; updateCardSideLabel(); updateBusinessCard(); showToast(`Flipped business card -> ${cardSide}`); }
 function downloadBusinessCardSVG(event) { event?.stopPropagation(); window.open('https://github.com/Laurentsainr/abt/tree/main/assets', '_blank', 'noopener,noreferrer'); }
 
-// player & launcher
+// player
 function formatTime(sec) { return `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`; }
 function renderYeezusTracklist() {
   const container = document.getElementById('yeezus-tracklist');
   if (!container) return;
   container.innerHTML = '';
   YEEZUS_TRACKS.forEach((track, idx) => {
-    const isCurrent = idx === yeezusIndex, row = document.createElement('button');
-    row.type = 'button'; row.className = isCurrent ? 'track-row current' : 'track-row';
+    const isCurrent = idx === yeezusIndex, isUpcoming = idx > yeezusIndex, row = document.createElement('button');
+    row.type = 'button'; row.className = isCurrent ? 'track-row current' : (isUpcoming ? 'track-row upcoming' : 'track-row');
     row.innerHTML = `<span>${isCurrent && yeezusPlaying ? '▶' : String(idx + 1).padStart(2, '0')} ${escapeHTML(track.title)}</span><span>${formatTime(track.duration)}</span>`;
     row.onclick = (e) => { e.stopPropagation(); yeezusIndex = idx; yeezusElapsed = 0; yeezusPlaying = true; updateYeezusUI(); renderYeezusTracklist(); };
     container.appendChild(row);
@@ -635,11 +687,10 @@ function updateYeezusUI() {
   const track = YEEZUS_TRACKS[yeezusIndex];
   if (!track) return;
   document.getElementById('yeezus-track-title').textContent = track.title;
-  document.getElementById('yeezus-track-index').textContent = `${String(yeezusIndex + 1).padStart(2, '0')} / ${YEEZUS_TRACKS.length}`;
+  document.getElementById('yeezus-track-index').textContent = `${String(yeezusIndex + 1).padStart(2, '0')} / ${String(YEEZUS_TRACKS.length).padStart(2, '0')}`;
   document.getElementById('yeezus-elapsed').textContent = formatTime(yeezusElapsed);
   document.getElementById('yeezus-duration').textContent = formatTime(track.duration);
   document.getElementById('yeezus-progress-bar').style.width = `${Math.min(100, (yeezusElapsed / track.duration) * 100)}%`;
-  if (track.subtitles?.length) document.getElementById('synth-subtitle-text').textContent = track.subtitles[Math.floor(yeezusElapsed / 5) % track.subtitles.length];
   document.getElementById('yeezus-status-badge').textContent = yeezusPlaying ? I18N[currentLang].playingVisual : I18N[currentLang].pausedVisual;
   document.getElementById('yeezus-play-btn').innerHTML = yeezusPlaying ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
 }
@@ -647,8 +698,8 @@ function updateYeezusUI() {
 function tickYeezusPlayer() {
   if (!yeezusPlaying) return;
   const track = YEEZUS_TRACKS[yeezusIndex];
-  yeezusElapsed += 1; triggerSynthPulse(track.freq || 110);
-  if (yeezusElapsed >= track.duration) { yeezusElapsed = 0; yeezusIndex = (yeezusIndex + 1) % YEEZUS_TRACKS.length; renderYeezusTracklist(); showToast(`Yeezus -> ${YEEZUS_TRACKS[yeezusIndex].title}`); }
+  yeezusElapsed += 1;
+  if (yeezusElapsed >= track.duration) { yeezusElapsed = 0; yeezusIndex = (yeezusIndex + 1) % YEEZUS_TRACKS.length; renderYeezusTracklist(); showToast(`Чёрный альбом -> ${YEEZUS_TRACKS[yeezusIndex].title}`); }
   updateYeezusUI();
 }
 
@@ -656,39 +707,6 @@ function toggleYeezusPlay(event) { event?.stopPropagation(); yeezusPlaying = !ye
 function nextYeezusTrack(event) { event?.stopPropagation(); yeezusElapsed = 0; yeezusIndex = (yeezusIndex + 1) % YEEZUS_TRACKS.length; updateYeezusUI(); renderYeezusTracklist(); }
 function prevYeezusTrack(event) { event?.stopPropagation(); yeezusElapsed = 0; if (yeezusElapsed <= 3) yeezusIndex = (yeezusIndex - 1 + YEEZUS_TRACKS.length) % YEEZUS_TRACKS.length; updateYeezusUI(); renderYeezusTracklist(); }
 function seekYeezusTrack(event) { event?.stopPropagation(); const rect = event.currentTarget.getBoundingClientRect(); yeezusElapsed = Math.floor(Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)) * YEEZUS_TRACKS[yeezusIndex].duration); updateYeezusUI(); }
-
-const ROFI_COMMANDS = [
-  { label: 'Workspace 1: About Rastislavson (neofetch)', icon: 'fa-terminal', action: () => selectFromBar('pane-about') },
-  { label: 'Workspace 2: GitHub Repositories (@Laurentsainr)', icon: 'fa-brands fa-github', action: () => selectFromBar('pane-repos') },
-  { label: 'Workspace 3: Hyprsonic Dotfile Specs', icon: 'fa-sliders', action: () => selectFromBar('pane-specs') },
-  { label: 'Workspace 4: Business Card (Rastislavson.jpg)', icon: 'fa-id-card', action: () => selectFromBar('pane-card') },
-  { label: 'Workspace 5: Yeezus Visual Music Player', icon: 'fa-compact-disc', action: () => selectFromBar('pane-music') },
-  { label: 'Workspace 6: Synthesizer & Subtitles', icon: 'fa-wave-square', action: () => selectFromBar('pane-synth') },
-  { label: 'Translate Language (English / Slovenčina)', icon: 'fa-language', action: () => toggleLanguage() },
-  { label: 'Toggle Theme (Light / Dark)', icon: 'fa-circle-half-stroke', action: () => toggleTheme() },
-  { label: 'Sync GitHub Repositories', icon: 'fa-rotate', action: () => { focusWindow('pane-repos'); fetchGithubRepos(); } },
-  { label: 'Flip Business Card Side', icon: 'fa-repeat', action: () => { focusWindow('pane-card'); flipCard(); } },
-  { label: 'Download Business Card Assets (GitHub)', icon: 'fa-download', action: () => downloadBusinessCardSVG() }
-];
-
-function toggleRofi() {
-  const modal = document.getElementById('rofi-modal'), input = document.getElementById('rofi-search'), opening = !modal.classList.contains('open');
-  modal.classList.toggle('open', opening);
-  if (opening) { input.value = ''; renderRofiCommands(ROFI_COMMANDS); setTimeout(() => input.focus(), 30); }
-}
-function closeRofiOnBackdrop(event) { if (event.target.id === 'rofi-modal') toggleRofi(); }
-function filterRofiCommands() { const q = document.getElementById('rofi-search').value.toLowerCase().trim(); renderRofiCommands(ROFI_COMMANDS.filter(cmd => cmd.label.toLowerCase().includes(q))); }
-function renderRofiCommands(commands) {
-  const list = document.getElementById('rofi-list');
-  list.innerHTML = commands.length ? '' : '<div style="padding:14px;text-align:center;color:var(--dim)">No matching commands</div>';
-  commands.forEach((cmd, idx) => {
-    const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = idx === 0 ? 'rofi-item selected' : 'rofi-item';
-    btn.innerHTML = `<i class="fa-solid ${cmd.icon}"></i><span>${escapeHTML(cmd.label)}</span>`;
-    btn.onclick = () => { toggleRofi(); cmd.action(); };
-    list.appendChild(btn);
-  });
-}
 
 // easter egg (click emblem 5x or type "mach2")
 let emblemClicks = 0, keyBuffer = '';
@@ -722,11 +740,8 @@ document.addEventListener('keydown', (e) => {
   const tag = document.activeElement?.tagName.toLowerCase() || '', isInput = tag === 'input' || tag === 'textarea';
   if (!isInput && e.key.length === 1) {
     keyBuffer = (keyBuffer + e.key.toLowerCase()).slice(-5);
-    if (keyBuffer === 'mach2') { keyBuffer = ''; toggleMachEgg(); return; }
+    if (keyBuffer === 'mach2') { keyBuffer = ''; toggleMachEgg(); }
   }
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); toggleRofi(); }
-  else if (!isInput && e.key === '/') { e.preventDefault(); toggleRofi(); }
-  else if (e.key === 'Escape' && document.getElementById('rofi-modal')?.classList.contains('open')) toggleRofi();
 });
 
 window.addEventListener('DOMContentLoaded', () => {
@@ -734,7 +749,7 @@ window.addEventListener('DOMContentLoaded', () => {
   try { savedOverride = sessionStorage.getItem('themeOverride'); } catch (e) {}
   applyThemeState(savedOverride ? savedOverride === 'dark' : getDefaultDarkTheme(), false);
   updateClock(); setInterval(updateClock, 1000);
-  renderYeezusTracklist(); updateYeezusUI(); requestAnimationFrame(animateSynthWave);
+  renderYeezusTracklist(); updateYeezusUI();
   setInterval(tickYeezusPlayer, 1000);
   updateBusinessCard(); fetchGithubRepos(true);
 });
