@@ -228,7 +228,7 @@ body.mach-mode { --accent: #ff0055; filter: contrast(1.06); }
 <nav>
   <div class="nav-inner">
     <div class="nav-left">
-      <a class="nav-brand mono" href="https://github.com/LaurentSainr/herbstflug">✈ Herbstflug</a>
+      <a class="nav-brand mono" href="https://github.com/LaurentSainr/hyprsonic">✈ Hyprsonic</a>
       <button type="button" onclick="selectFromBar('pane-about')" id="ws-about" class="ws-btn active">[ 1: ABOUT ]</button>
       <button type="button" onclick="selectFromBar('pane-repos')" id="ws-repos" class="ws-btn">[ 2: REPOS ]</button>
       <button type="button" onclick="selectFromBar('pane-specs')" id="ws-specs" class="ws-btn">[ 3: CONTACT ]</button>
@@ -262,23 +262,23 @@ body.mach-mode { --accent: #ff0055; filter: contrast(1.06); }
               <path d="M70 14 L74 44 L118 104 L118 112 L74 96 L72 122 L84 130 L56 130 L68 122 L66 96 L22 112 L22 104 L66 44 Z" fill="var(--accent)"/>
               <line x1="70" y1="14" x2="70" y2="126" stroke="var(--fg)" stroke-width="1.2" opacity="0.8"/>
             </svg>
-            <span class="emblem-label">HERBSTFLUG</span>
+            <span class="emblem-label">HYPRSONIC</span>
           </div>
           <div>
             <div class="neo-row"><span class="neo-k">USER</span><span>:: <strong>rastislavson</strong></span></div>
-            <div class="neo-row"><span class="neo-k">HOST</span><span>:: Herbstflug</span></div>
+            <div class="neo-row"><span class="neo-k">HOST</span><span>:: Hyprsonic</span></div>
             <div class="neo-row"><span class="neo-k">GITHUB</span><span>:: <a href="https://github.com/Laurentsainr" target="_blank" rel="noopener">@Laurentsainr</a></span></div>
             <div class="neo-row"><span class="neo-k">WM</span><span>:: HerbstluftWM</span></div>
             <div class="neo-row"><span class="neo-k">BAR</span><span>:: Waybar + SwayNC</span></div>
-            <div class="neo-row"><span class="neo-k">THEME</span><span>:: Herbstflug</span></div>
+            <div class="neo-row"><span class="neo-k">THEME</span><span>:: Hyprsonic</span></div>
           </div>
         </div>
-        <p id="about-bio-text" class="bio-copy">Servus, I'm <strong>Rastislavson "Gróf, JUDr Laurent Sainr XIII" Dvorčák (Eliáš Dvorčák)</strong>. I make and edit software tools, larp Linux and HerbstluftWM, and maintain my Concorde-inspired HerbstluftWM dotfile setup (<code>Herbstflug</code>).</p>
+        <p id="about-bio-text" class="bio-copy">Servus, I'm <strong>Rastislavson "Gróf, JUDr Laurent Sainr XIII" Dvorčák (Eliáš Dvorčák)</strong>. I make and edit software tools, larp Linux and HerbstluftWM, and maintain my Concorde-inspired HerbstluftWM dotfile setup (<code>Hyprsonic</code>).</p>
         <div class="chip-row">
           <span class="chip"><i class="fa-solid fa-terminal"></i><span data-i18n="chipLinux">Linux larp</span></span>
           <span class="chip"><i class="fa-solid fa-code"></i><span data-i18n="chipTools">Web and CLI</span></span>
           <span class="chip"><i class="fa-solid fa-plane"></i><span data-i18n="chipConcorde">Concorde</span></span>
-          <span class="chip"><i class="fa-solid fa-microchip"></i><span data-i18n="chipHardware">Herbstflug</span></span>
+          <span class="chip"><i class="fa-solid fa-microchip"></i><span data-i18n="chipHardware">Hyprsonic</span></span>
         </div>
       </section>
 
@@ -409,15 +409,15 @@ body.mach-mode { --accent: #ff0055; filter: contrast(1.06); }
 
 <script>
 // fallback data
-const FALLBACK_REPOS = [{ name: "Herbstflug", description: "Concorde-themed HerbstluftWM desktop configuration with dynamic dark/light theme scripts, Waybar, Kitty, and SwayNC.", language: "Lua", stargazers_count: 1, forks_count: 0, html_url: "https://github.com/Laurentsainr", updated_at: "2026-12-01T12:00:00Z" }];
+const FALLBACK_REPOS = [{ name: "Hyprsonic", description: "Concorde-themed HerbstluftWM desktop configuration with dynamic dark/light theme scripts, Waybar, Kitty, and SwayNC.", language: "Lua", stargazers_count: 1, forks_count: 0, html_url: "https://github.com/Laurentsainr", updated_at: "2026-12-01T12:00:00Z" }];
 let currentRepos = [], recentCommits = [], selectedLang = 'ALL', cardSide = 'FRONT', currentLang = 'EN';
 
 // text stuff
 const I18N = {
   EN: {
     wsAbout: '[ 1: ABOUT ]', wsRepos: '[ 2: REPOS ]', wsSpecs: '[ 3: CONTACT ]', wsCard: '[ 4: CARD ]', wsMusic: '[ 5: ЧЁРНЫЙ ]', wsRepolog: '[ 6: REPO LOG ]', wsBook: '[ 7: BOOK ]',
-    bioHTML: `Servus, I'm <strong>Rastislavson "Gróf, JUDr Laurent Sainr XIII" Dvorčák (Eliáš Dvorčák)</strong>. I make and edit software tools, larp Linux and HerbstluftWM, and maintain my Concorde-inspired HerbstluftWM dotfile setup (<code>Herbstflug</code>).`,
-    chipLinux: 'Linux larp', chipTools: 'Web and CLI', chipConcorde: 'Concorde', chipHardware: 'Herbstflug',
+    bioHTML: `Servus, I'm <strong>Rastislavson "Gróf, JUDr Laurent Sainr XIII" Dvorčák (Eliáš Dvorčák)</strong>. I make and edit software tools, larp Linux and HerbstluftWM, and maintain my Concorde-inspired HerbstluftWM dotfile setup (<code>Hyprsonic</code>).`,
+    chipLinux: 'Linux larp', chipTools: 'Web and CLI', chipConcorde: 'Concorde', chipHardware: 'Hyprsonic',
     contactMail: 'Email', contactMailSub: 'Direct mail',
     contactGithubSub: 'Repos & code', contactIgSub: 'Social / DMs', contactCopySub: 'Click to copy', contactXmppSub: 'Open client or click cell to copy',
     contactHint: 'Click a copyable channel or select a workspace in the top bar', syncRepos: 'Sync Repos', filterPlaceholder: 'Filter repos...', flipSide: 'Flip Side', downloadBtn: 'Download',
@@ -430,8 +430,8 @@ const I18N = {
   },
   SK: {
     wsAbout: '[ 1: O ]', wsRepos: '[ 2: REPOZITÁRE ]', wsSpecs: '[ 3: KONTAKT ]', wsCard: '[ 4: VIZITKA ]', wsMusic: '[ 5: ЧЁРНЫЙ ]', wsRepolog: '[ 6: LOG REPOZITÁROV ]', wsBook: '[ 7: KNIHA ]',
-    bioHTML: `Servus, som <strong>Rastislavson "Gróf, JUDr Laurent Sainr XIII" Dvorčák (Eliáš Dvorčák)</strong>. Tvorím a upravujem softvérové nástroje, larpujem Linux a HerbstluftWM a spravujem vlastnú HerbstluftWM konfiguráciu inšpirovanú Concordom (<code>Herbstflug</code>).`,
-    chipLinux: 'Linux larp', chipTools: 'Web & CLI', chipConcorde: 'Concorde', chipHardware: 'Herbstflug',
+    bioHTML: `Servus, som <strong>Rastislavson "Gróf, JUDr Laurent Sainr XIII" Dvorčák (Eliáš Dvorčák)</strong>. Tvorím a upravujem softvérové nástroje, larpujem Linux a HerbstluftWM a spravujem vlastnú HerbstluftWM konfiguráciu inšpirovanú Concordom (<code>Hyprsonic</code>).`,
+    chipLinux: 'Linux larp', chipTools: 'Web & CLI', chipConcorde: 'Concorde', chipHardware: 'Hyprsonic',
     contactMail: 'E-mail', contactMailSub: 'Priamy e-mail',
     contactGithubSub: 'Repozitáre a kód', contactIgSub: 'Sociálne siete / DM', contactCopySub: 'Kliknite pre skopírovanie', contactXmppSub: 'Otvoriť klienta alebo skopírovať',
     contactHint: 'XPPS je preferované!!', syncRepos: 'Obnoviť repozitáre', filterPlaceholder: 'Filtrovať repozitáre...', flipSide: 'Otočiť stranu', downloadBtn: 'Stiahnuť',
